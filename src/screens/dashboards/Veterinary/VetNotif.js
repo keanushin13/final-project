@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import VetShell from './VetShell';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 
 const NOTIFICATIONS = [
   { id: '1', title: 'New Appointment', description: 'John Doe booked an appointment for Buddy at 09:00 AM.', time: '10m ago', type: 'appointment', isUnread: true },
@@ -8,9 +9,18 @@ const NOTIFICATIONS = [
   { id: '3', title: 'System Reminder', description: 'Do not forget to update your clinic hours for the upcoming holiday.', time: '5h ago', type: 'system', isUnread: false },
 ];
 
-const VetNotif = ({ navigation, route }) => (
-  <VetShell navigation={navigation} route={route} subtitle="Notifications" caption="Clinical Alerts">
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+const VetNotif = ({ navigation, route }) => {
+  const { scrollViewRef, lowerHeaderAnimation, handleScroll } = useLowerHeaderMotion();
+
+  return (
+  <VetShell navigation={navigation} route={route} subtitle="Notifications" caption="Clinical Alerts" lowerHeaderAnimation={lowerHeaderAnimation}>
+    <ScrollView
+        ref={scrollViewRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+      >
       <Text style={styles.timeDivider}>Today</Text>
       {NOTIFICATIONS.map((notif) => (
         <TouchableOpacity key={notif.id} style={[styles.notifCard, notif.isUnread && styles.unreadCard]} activeOpacity={0.9}>
@@ -26,7 +36,8 @@ const VetNotif = ({ navigation, route }) => (
       ))}
     </ScrollView>
   </VetShell>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   scrollContent: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 120 },

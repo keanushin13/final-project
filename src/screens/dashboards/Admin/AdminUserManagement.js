@@ -3,6 +3,7 @@ import { Animated, Image, Modal, Pressable, SafeAreaView, ScrollView, StyleSheet
 import { LinearGradient } from 'expo-linear-gradient';
 import { REGISTERED_PET_OWNER_ACCOUNTS } from '../../../data/registeredPetOwners';
 import { styles as dashboardStyles } from '../../styles/AdminDashboardDesign';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 
 const DEFAULT_PROFILE_IMAGE = require('../../assets/Profile.png');
 const HEADER_MENU_ITEMS = [
@@ -57,6 +58,7 @@ const AdminUserManagement = ({ navigation, route }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeRole, setActiveRole] = useState('All');
   const [activeStatus, setActiveStatus] = useState('All');
+  const { scrollViewRef, lowerHeaderAnimatedStyle, handleScroll } = useLowerHeaderMotion();
   const [pickerType, setPickerType] = useState(null);
   const [notice, setNotice] = useState('');
 
@@ -170,10 +172,12 @@ const AdminUserManagement = ({ navigation, route }) => {
             </View>
             </View>
           </LinearGradient>
-          <View style={dashboardStyles.headerBottomRow}>
+          <Animated.View style={[dashboardStyles.headerBottomRowWrap, lowerHeaderAnimatedStyle]}>
+            <View style={dashboardStyles.headerBottomRow}>
             <TouchableOpacity style={dashboardStyles.menuTriggerButton} onPress={toggleMenu} activeOpacity={0.85}><Image source={require('../../assets/List.png')} style={dashboardStyles.menuTriggerIcon} resizeMode="contain" /></TouchableOpacity>
             <View style={dashboardStyles.ownerSummary}><Text style={dashboardStyles.headerCaption}>Admin controls</Text><Text style={dashboardStyles.ownerName}>{getAdminName(currentUser)}</Text></View>
-          </View>
+            </View>
+          </Animated.View>
           {menuOpen ? (
             <Animated.View style={[dashboardStyles.headerMenuPanel, { opacity: menuAnim, transform: [{ translateY: menuAnim.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] }) }] }]}>
               {HEADER_MENU_ITEMS.map((item, index) => (
@@ -186,7 +190,13 @@ const AdminUserManagement = ({ navigation, route }) => {
           ) : null}
         </LinearGradient>
 
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          ref={scrollViewRef}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+        >
           {notice ? <View style={styles.noticeCard}><Text style={styles.noticeText}>{notice}</Text></View> : null}
           <View style={dashboardStyles.sectionHeaderWrap}>
             <Text style={dashboardStyles.sectionTitle}>User Management</Text>
@@ -262,12 +272,6 @@ const AdminUserManagement = ({ navigation, route }) => {
             );
           }) : <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No users found</Text><Text style={styles.emptyText}>Try adjusting the search term, role, or account status filters.</Text></View>}
         </ScrollView>
-
-        <View style={dashboardStyles.bottomNav}>
-          <TouchableOpacity style={[dashboardStyles.navItem, dashboardStyles.activeNavItem]} onPress={() => navigateAdmin('AdminQuickAssist')} activeOpacity={0.9}>
-            <View style={[dashboardStyles.navIconWrap, dashboardStyles.activeNavIconWrap]}><Image source={require('../../assets/support.png')} style={[dashboardStyles.navIcon, dashboardStyles.activeNavIcon]} resizeMode="contain" /></View>
-          </TouchableOpacity>
-        </View>
 
         <Modal transparent animationType="fade" visible={Boolean(pickerType)} onRequestClose={() => setPickerType(null)}>
           <View style={styles.sheetOverlay}>

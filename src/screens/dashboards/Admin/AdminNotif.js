@@ -2,6 +2,7 @@ import React from 'react';
 import { Animated, Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { styles as dashboardStyles } from '../../styles/AdminDashboardDesign';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 
 const DEFAULT_PROFILE_IMAGE = require('../../assets/Profile.png');
 const HEADER_MENU_ITEMS = [
@@ -24,6 +25,7 @@ const AdminNotif = ({ navigation, route }) => {
   const profileImageUri = currentUser?.profileImageUri || currentUser?.avatar || '';
   const menuAnim = React.useRef(new Animated.Value(0)).current;
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const { scrollViewRef, lowerHeaderAnimatedStyle, handleScroll } = useLowerHeaderMotion();
 
   const navigateAdmin = (screen) => navigation.navigate(screen, currentUser ? { user: currentUser } : undefined);
   const toggleMenu = () => {
@@ -48,14 +50,22 @@ const AdminNotif = ({ navigation, route }) => {
               </View>
             </View>
           </LinearGradient>
-          <View style={dashboardStyles.headerBottomRow}>
+          <Animated.View style={[dashboardStyles.headerBottomRowWrap, lowerHeaderAnimatedStyle]}>
+            <View style={dashboardStyles.headerBottomRow}>
             <TouchableOpacity style={dashboardStyles.menuTriggerButton} onPress={toggleMenu} activeOpacity={0.85}><Image source={require('../../assets/List.png')} style={dashboardStyles.menuTriggerIcon} resizeMode="contain" /></TouchableOpacity>
             <View style={dashboardStyles.ownerSummary}><Text style={dashboardStyles.headerCaption}>Admin Alerts</Text><Text style={dashboardStyles.ownerName}>{getAdminName(currentUser)}</Text></View>
-          </View>
+            </View>
+          </Animated.View>
           {menuOpen ? <Animated.View style={[dashboardStyles.headerMenuPanel, { opacity: menuAnim, transform: [{ translateY: menuAnim.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] }) }] }]}>{HEADER_MENU_ITEMS.map((item, index) => <TouchableOpacity key={item.key} style={[dashboardStyles.headerMenuItem, index === HEADER_MENU_ITEMS.length - 1 && dashboardStyles.headerMenuItemLast]} onPress={() => { setMenuOpen(false); menuAnim.setValue(0); navigateAdmin(item.route); }} activeOpacity={0.88}><View style={dashboardStyles.headerMenuItemIconWrap}><Image source={item.icon} style={dashboardStyles.headerMenuItemIcon} resizeMode="contain" /></View><Text style={dashboardStyles.headerMenuItemLabel}>{item.label}</Text></TouchableOpacity>)}</Animated.View> : null}
         </LinearGradient>
 
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={localStyles.scrollContent}>
+        <ScrollView
+          ref={scrollViewRef}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={localStyles.scrollContent}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+        >
           <View style={dashboardStyles.sectionHeaderWrap}>
             <Text style={dashboardStyles.sectionTitle}>Notifications</Text>
             <Text style={dashboardStyles.sectionSubtitle}>Review account, system, and clinic operations alerts.</Text>
@@ -73,8 +83,7 @@ const AdminNotif = ({ navigation, route }) => {
           ))}
         </ScrollView>
 
-        <View style={dashboardStyles.bottomNav}><TouchableOpacity style={[dashboardStyles.navItem, dashboardStyles.activeNavItem]} onPress={() => navigateAdmin('AdminQuickAssist')} activeOpacity={0.9}><View style={[dashboardStyles.navIconWrap, dashboardStyles.activeNavIconWrap]}><Image source={require('../../assets/support.png')} style={[dashboardStyles.navIcon, dashboardStyles.activeNavIcon]} resizeMode="contain" /></View></TouchableOpacity></View>
-      </SafeAreaView>
+        </SafeAreaView>
     </LinearGradient>
   );
 };

@@ -61,15 +61,6 @@ const DEFAULT_NOTIFICATIONS = [
     priority: 'Saved',
     accent: '#4b86c5',
   },
-  {
-    id: 'staff-notif-6',
-    category: 'AI Alert',
-    title: 'Quick Assist Suggestion',
-    body: 'Quick Assist flagged appointment congestion in the morning schedule.',
-    time: 'Recent',
-    priority: 'AI',
-    accent: '#f47c6b',
-  },
 ];
 
 const normalizeNotifications = (items = []) =>
@@ -562,22 +553,7 @@ const StaffNotif = ({ navigation, route }) => {
           )}
         </ScrollView>
 
-        <View style={styles.bottomNav}>
-          <TouchableOpacity
-            style={[styles.navItem, styles.activeNavItem]}
-            onPress={() => navigation.navigate('StaffQuickAssist', { user: currentUser })}
-            activeOpacity={0.9}
-          >
-            <View style={[styles.navIconWrap, styles.activeNavIconWrap]}>
-              <Image
-                source={require('../../assets/support.png')}
-                style={[styles.navIcon, styles.activeNavIcon]}
-                resizeMode="contain"
-              />
-            </View>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+        </SafeAreaView>
     </LinearGradient>
   );
 };

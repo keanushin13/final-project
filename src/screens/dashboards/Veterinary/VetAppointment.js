@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import VetShell from './VetShell';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 
 const DAYS = [
   { day: 'Mon', date: '09' },
@@ -19,10 +20,17 @@ const APPOINTMENTS = [
 
 const VetAppointment = ({ navigation, route }) => {
   const [selectedDay, setSelectedDay] = React.useState('12');
+  const { scrollViewRef, lowerHeaderAnimation, handleScroll } = useLowerHeaderMotion();
 
   return (
-    <VetShell navigation={navigation} route={route} subtitle="Appointments" caption="Daily Schedule">
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+    <VetShell navigation={navigation} route={route} subtitle="Appointments" caption="Daily Schedule" lowerHeaderAnimation={lowerHeaderAnimation}>
+      <ScrollView
+        ref={scrollViewRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+      >
         <View style={styles.calendarCard}>
           <Text style={styles.monthText}>February 2026</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.daysRow}>

@@ -2,9 +2,23 @@ import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#eef9fb' },
-  topHeader: { backgroundColor: '#2c4760', flexDirection: 'row', alignItems: 'center', padding: 15 },
-  headerLogo: { width: 30, height: 30, marginRight: 10 },
-  headerTitle: { color: '#fff', fontSize: 22, fontWeight: 'bold' },
+  topHeader: {
+    backgroundColor: '#63B6C5',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 22,
+    paddingTop: 18,
+    paddingBottom: 20,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    shadowColor: '#447C99',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.22,
+    shadowRadius: 16,
+    elevation: 8,
+  },
+  headerLogo: { width: 48, height: 48, marginRight: 16 },
+  headerTitle: { color: '#fff', fontSize: 26, fontWeight: '900' },
   welcomeBar: { 
     backgroundColor: '#5ba1a6', 
     flexDirection: 'row', 

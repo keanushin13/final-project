@@ -2,6 +2,7 @@ import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { styles as dashboardStyles } from '../../styles/VetDashboardDesign';
 import VetShell, { getVetUser } from './VetShell';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 
 const HERO_SLIDES = [
   {
@@ -32,11 +33,18 @@ const SERVICE_CARDS = [
 const VetDashboard = ({ navigation, route }) => {
   const currentUser = getVetUser(route);
   const [activeSlide, setActiveSlide] = React.useState(0);
+  const { scrollViewRef, lowerHeaderAnimation, handleScroll } = useLowerHeaderMotion();
   const navigateVet = (screen) => navigation.navigate(screen, currentUser ? { user: currentUser } : undefined);
 
   return (
-    <VetShell navigation={navigation} route={route} subtitle="Veterinary Dashboard" caption="Clinical Workspace">
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={localStyles.scrollContent}>
+    <VetShell navigation={navigation} route={route} subtitle="Veterinary Dashboard" caption="Clinical Workspace" lowerHeaderAnimation={lowerHeaderAnimation}>
+      <ScrollView
+        ref={scrollViewRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={localStyles.scrollContent}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+      >
         <View style={localStyles.heroCard}>
           <Text style={localStyles.heroEyebrow}>{HERO_SLIDES[activeSlide].eyebrow}</Text>
           <Text style={localStyles.heroTitle}>{HERO_SLIDES[activeSlide].title}</Text>

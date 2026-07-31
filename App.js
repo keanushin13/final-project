@@ -17,7 +17,6 @@ import AdminDashboard from './src/screens/dashboards/Admin/AdminDashboard';
 import AdminMessages from './src/screens/dashboards/Admin/AdminMessages';
 import AdminNotif from './src/screens/dashboards/Admin/AdminNotif';
 import AdminProfile from './src/screens/dashboards/Admin/AdminProfile';
-import AdminQuickAssist from './src/screens/dashboards/Admin/AdminQuickAssist';
 import AdminCreateAccount from './src/screens/dashboards/Admin/AdminCreateAccount';
 import AdminUserManagement from './src/screens/dashboards/Admin/AdminUserManagement';
 
@@ -33,7 +32,6 @@ import StaffPetsProfileEdit from './src/screens/dashboards/Staff/StaffPetsProfil
 import StaffNotif from './src/screens/dashboards/Staff/StaffNotif';
 import StaffPayHis from './src/screens/dashboards/Staff/StaffPayHis';
 import StaffProfile from './src/screens/dashboards/Staff/StaffProfile';
-import StaffQuickAssist from './src/screens/dashboards/Staff/StaffQuickAssist';
 import StaffCreateAccount from './src/screens/dashboards/Staff/StaffCreateAccount';
 import StaffManageAccount from './src/screens/dashboards/Staff/StaffManageAccount';
 import StaffUserManagement from './src/screens/dashboards/Staff/StaffUserManagement';
@@ -47,7 +45,6 @@ import VetMessages from './src/screens/dashboards/Veterinary/VetMessages';
 import VetNotif from './src/screens/dashboards/Veterinary/VetNotif';
 import VetProfile from './src/screens/dashboards/Veterinary/VetProfile';
 import VetInventory from './src/screens/dashboards/Veterinary/VetInventory';
-import VetQuickAssist from './src/screens/dashboards/Veterinary/VetQuickAssist';
 
 // Pet Owner Screens
 import PetOwnerAppointment from './src/screens/dashboards/PetOwner/PetOwnerAppointment';
@@ -121,7 +118,6 @@ export default function App() {
         <Stack.Screen name="AdminMessages" component={AdminMessages} />
         <Stack.Screen name="AdminProfile" component={AdminProfile} />
         <Stack.Screen name="AdminNotif" component={AdminNotif} />
-        <Stack.Screen name="AdminQuickAssist" component={AdminQuickAssist} />
 
         {/* Staff Flow */}
         <Stack.Screen name="staff-screen" component={StaffDashboard} />
@@ -133,9 +129,9 @@ export default function App() {
         <Stack.Screen name="StaffInventory" component={StaffInventory} />
         <Stack.Screen name="StaffPayHis" component={StaffPayHis} />
         <Stack.Screen name="StaffActivityLogs" component={StaffActivityLogs} />
+        <Stack.Screen name="StaffLogs" component={StaffActivityLogs} />
         <Stack.Screen name="StaffMessages" component={StaffMessages} />
         <Stack.Screen name="StaffProfile" component={StaffProfile} />
-        <Stack.Screen name="StaffQuickAssist" component={StaffQuickAssist} />
         <Stack.Screen name="StaffCreateAccount" component={StaffCreateAccount} />
         <Stack.Screen name="StaffManageAccount" component={StaffManageAccount} />
         <Stack.Screen name="StaffUserManagement" component={StaffUserManagement} />
@@ -150,7 +146,6 @@ export default function App() {
         <Stack.Screen name="VetNotif" component={VetNotif} />
         <Stack.Screen name="VetProfile" component={VetProfile} />
         <Stack.Screen name="VetInventory" component={VetInventory} />
-        <Stack.Screen name="VetQuickAssist" component={VetQuickAssist} />
 
         {/* Pet Owner Flow */}
         <Stack.Screen name="petowner-screen" component={PetOwnerDashboard} />

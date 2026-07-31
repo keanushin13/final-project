@@ -214,9 +214,8 @@ export const styles = StyleSheet.create({
 
   headerBottomRow: {
     marginTop: 14,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.18)',
+    paddingTop: 0,
+    borderTopWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -236,6 +235,7 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     color: '#b8d4e5',
     fontWeight: '700',
+    textAlign: 'right',
   },
 
   ownerName: {

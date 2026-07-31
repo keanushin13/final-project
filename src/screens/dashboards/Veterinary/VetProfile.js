@@ -2,15 +2,23 @@ import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import CustomModal from '../../../components/CustomModal';
 import VetShell, { getVetName, getVetUser } from './VetShell';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 
 const VetProfile = ({ navigation, route }) => {
   const currentUser = getVetUser(route);
+  const { scrollViewRef, lowerHeaderAnimation, handleScroll } = useLowerHeaderMotion();
   const profileImageUri = currentUser?.profileImageUri || currentUser?.avatar || '';
   const [showLogoutModal, setShowLogoutModal] = React.useState(false);
 
   return (
-    <VetShell navigation={navigation} route={route} subtitle="Veterinary Profile" caption="Account Settings">
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+    <VetShell navigation={navigation} route={route} subtitle="Veterinary Profile" caption="Account Settings" lowerHeaderAnimation={lowerHeaderAnimation}>
+      <ScrollView
+        ref={scrollViewRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+      >
         <View style={styles.profileCard}>
           <View style={styles.avatarLargeWrap}>{profileImageUri ? <Image source={{ uri: profileImageUri }} style={styles.avatarLargeImage} resizeMode="cover" /> : <Image source={require('../../assets/Profile.png')} style={styles.avatarLargeIcon} resizeMode="contain" />}</View>
           <Text style={styles.profileName}>{getVetName(currentUser)}</Text>

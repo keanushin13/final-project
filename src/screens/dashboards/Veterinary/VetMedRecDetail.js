@@ -1,15 +1,23 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import VetShell from './VetShell';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 
 export default function VetMedRecDetail({ navigation, route }) {
   const record = route?.params?.record;
   const patient = route?.params?.patient;
   const title = record?.petName || patient?.name || 'Medical Record';
+  const { scrollViewRef, lowerHeaderAnimation, handleScroll } = useLowerHeaderMotion();
 
   return (
-    <VetShell navigation={navigation} route={route} subtitle="Record Detail" caption="Clinical Detail" showBack>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+    <VetShell navigation={navigation} route={route} subtitle="Record Detail" caption="Clinical Detail" showBack lowerHeaderAnimation={lowerHeaderAnimation}>
+      <ScrollView
+        ref={scrollViewRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+      >
         <View style={styles.detailCard}>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.subtitle}>{record?.owner || patient?.owner || 'Owner not listed'}</Text>

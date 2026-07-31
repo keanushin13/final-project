@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 import { REGISTERED_PET_OWNER_ACCOUNTS } from '../../../data/registeredPetOwners';
 import { styles as sharedStyles } from '../../styles/StaffDashboardDesign';
 import {
@@ -286,7 +287,7 @@ const StaffPetsProfile = ({ navigation, route }) => {
     loggedInUser?.name ||
     loggedInUser?.fullName ||
     'Staff';
-  const scrollViewRef = useRef(null);
+  const { scrollViewRef, lowerHeaderAnimatedStyle, handleScroll } = useLowerHeaderMotion();
   const petCardsOffset = useRef(0);
   const tabPagerRef = useRef(null);
   const headerMenuAnimation = useRef(new Animated.Value(0)).current;
@@ -729,7 +730,8 @@ const StaffPetsProfile = ({ navigation, route }) => {
             </View>
           </LinearGradient>
 
-          <View style={sharedStyles.headerBottomRow}>
+          <Animated.View style={[sharedStyles.headerBottomRowWrap, lowerHeaderAnimatedStyle]}>
+            <View style={sharedStyles.headerBottomRow}>
             <TouchableOpacity style={sharedStyles.menuTriggerButton} onPress={toggleHeaderMenu} activeOpacity={0.85}>
               <Image source={require('../../assets/List.png')} style={sharedStyles.menuTriggerIcon} resizeMode="contain" />
             </TouchableOpacity>
@@ -738,6 +740,7 @@ const StaffPetsProfile = ({ navigation, route }) => {
               <Text style={sharedStyles.ownerName}>{headerDisplayName}</Text>
             </View>
           </View>
+          </Animated.View>
 
           {isHeaderMenuVisible ? (
             <Animated.View
@@ -770,7 +773,9 @@ const StaffPetsProfile = ({ navigation, route }) => {
           ref={scrollViewRef}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={sharedStyles.scrollContent}
-        >
+
+          onScroll={handleScroll}
+          scrollEventThrottle={16}>
           <View style={styles.sectionHeaderWrap}>
             <Text style={styles.sectionTitle}>Quick Overview</Text>
           </View>
@@ -937,18 +942,6 @@ const StaffPetsProfile = ({ navigation, route }) => {
           )}
 
         </ScrollView>
-
-        <View style={sharedStyles.bottomNav}>
-          <TouchableOpacity
-            style={[sharedStyles.navItem, sharedStyles.activeNavItem]}
-            onPress={() => navigation.navigate('StaffQuickAssist', { user: currentUser })}
-            activeOpacity={0.9}
-          >
-            <View style={[sharedStyles.navIconWrap, sharedStyles.activeNavIconWrap]}>
-              <Image source={require('../../assets/support.png')} style={[sharedStyles.navIcon, sharedStyles.activeNavIcon]} resizeMode="contain" />
-            </View>
-          </TouchableOpacity>
-        </View>
 
         <Modal
           transparent

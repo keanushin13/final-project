@@ -1,5 +1,5 @@
 import React from 'react';
-import { Animated, Image, SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
+import { Animated, Easing, Image, SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { styles as dashboardStyles } from '../../styles/VetDashboardDesign';
 
@@ -17,24 +17,76 @@ const HEADER_MENU_ITEMS = [
 export const getVetName = (user) => user?.fullName || user?.name || user?.username || 'Veterinarian';
 export const getVetUser = (route) => route?.params?.user || route?.params || null;
 
-const VetShell = ({ navigation, route, subtitle, caption, children, showBack = false }) => {
+const VetShell = ({ navigation, route, subtitle, caption, children, showBack = false, lowerHeaderScrollY, lowerHeaderAnimation }) => {
   const currentUser = getVetUser(route);
   const profileImageUri = currentUser?.profileImageUri || currentUser?.avatar || '';
   const menuAnim = React.useRef(new Animated.Value(0)).current;
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const isMenuAnimating = React.useRef(false);
+  const lowerHeaderTranslateY = lowerHeaderScrollY
+    ? lowerHeaderScrollY.interpolate({ inputRange: [0, 72], outputRange: [0, -72], extrapolate: 'clamp' })
+    : 0;
+  const lowerHeaderAnimatedStyle = lowerHeaderAnimation
+    ? {
+        maxHeight: lowerHeaderAnimation.interpolate({ inputRange: [0, 1], outputRange: [0, 96] }),
+        opacity: lowerHeaderAnimation,
+        transform: [
+          {
+            translateY: lowerHeaderAnimation.interpolate({ inputRange: [0, 1], outputRange: [-18, 0] }),
+          },
+        ],
+      }
+    : lowerHeaderScrollY
+      ? { transform: [{ translateY: lowerHeaderTranslateY }] }
+      : null;
 
   const navigateVet = (screen) => {
     navigation.navigate(screen, currentUser ? { user: currentUser } : undefined);
   };
 
-  const toggleMenu = () => {
-    const nextOpen = !menuOpen;
-    setMenuOpen(nextOpen);
+  const openMenu = () => {
+    if (menuOpen || isMenuAnimating.current) {
+      return;
+    }
+
+    isMenuAnimating.current = true;
+    setMenuOpen(true);
+    menuAnim.stopAnimation();
     Animated.timing(menuAnim, {
-      toValue: nextOpen ? 1 : 0,
-      duration: 220,
+      toValue: 1,
+      duration: 240,
+      easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
-    }).start();
+    }).start(() => {
+      isMenuAnimating.current = false;
+    });
+  };
+
+  const closeMenu = () => {
+    if (isMenuAnimating.current || !menuOpen) {
+      return;
+    }
+
+    isMenuAnimating.current = true;
+    menuAnim.stopAnimation();
+    Animated.timing(menuAnim, {
+      toValue: 0,
+      duration: 220,
+      easing: Easing.inOut(Easing.cubic),
+      useNativeDriver: true,
+    }).start(() => {
+      isMenuAnimating.current = false;
+      setMenuOpen(false);
+    });
+  };
+
+  const toggleMenu = () => {
+    if (menuOpen) {
+      closeMenu();
+      return;
+    }
+
+    openMenu();
   };
 
   return (
@@ -79,22 +131,24 @@ const VetShell = ({ navigation, route, subtitle, caption, children, showBack = f
             </View>
           </LinearGradient>
 
-          <View style={dashboardStyles.headerBottomRow}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <TouchableOpacity style={dashboardStyles.menuTriggerButton} onPress={toggleMenu} activeOpacity={0.85}>
-                <Image source={require('../../assets/List.png')} style={dashboardStyles.menuTriggerIcon} resizeMode="contain" />
-              </TouchableOpacity>
-              {showBack ? (
-                <TouchableOpacity style={[dashboardStyles.menuTriggerButton, { marginLeft: 14 }]} onPress={() => navigation.goBack()} activeOpacity={0.85}>
-                  <Image source={require('../../assets/Back_Icon.png')} style={dashboardStyles.menuTriggerIcon} resizeMode="contain" />
+          <Animated.View style={[dashboardStyles.headerBottomRowWrap, lowerHeaderAnimatedStyle]}>
+            <View style={dashboardStyles.headerBottomRow}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <TouchableOpacity style={dashboardStyles.menuTriggerButton} onPress={toggleMenu} activeOpacity={0.85}>
+                  <Image source={require('../../assets/List.png')} style={dashboardStyles.menuTriggerIcon} resizeMode="contain" />
                 </TouchableOpacity>
-              ) : null}
+                {showBack ? (
+                  <TouchableOpacity style={[dashboardStyles.menuTriggerButton, { marginLeft: 14 }]} onPress={() => navigation.goBack()} activeOpacity={0.85}>
+                    <Image source={require('../../assets/Back_Icon.png')} style={dashboardStyles.menuTriggerIcon} resizeMode="contain" />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+              <View style={dashboardStyles.ownerSummary}>
+                <Text style={dashboardStyles.headerCaption}>{caption}</Text>
+                <Text style={dashboardStyles.ownerName}>{getVetName(currentUser)}</Text>
+              </View>
             </View>
-            <View style={dashboardStyles.ownerSummary}>
-              <Text style={dashboardStyles.headerCaption}>{caption}</Text>
-              <Text style={dashboardStyles.ownerName}>{getVetName(currentUser)}</Text>
-            </View>
-          </View>
+          </Animated.View>
 
           {menuOpen ? (
             <Animated.View
@@ -129,14 +183,7 @@ const VetShell = ({ navigation, route, subtitle, caption, children, showBack = f
 
         {children}
 
-        <View style={dashboardStyles.bottomNav}>
-          <TouchableOpacity style={[dashboardStyles.navItem, dashboardStyles.activeNavItem]} onPress={() => navigateVet('VetQuickAssist')} activeOpacity={0.9}>
-            <View style={[dashboardStyles.navIconWrap, dashboardStyles.activeNavIconWrap]}>
-              <Image source={require('../../assets/support.png')} style={[dashboardStyles.navIcon, dashboardStyles.activeNavIcon]} resizeMode="contain" />
-            </View>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+        </SafeAreaView>
     </LinearGradient>
   );
 };

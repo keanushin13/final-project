@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 import { styles } from '../../styles/StaffMessagesDesign';
 
 const DEFAULT_PROFILE_IMAGE = require('../../assets/Profile.png');
@@ -30,12 +31,7 @@ const MESSAGE_OPTIONS = [
     id: 'admin',
     title: 'Chat with Admin',
   },
-  {
-    id: 'quick-assist',
-    title: 'Open Quick Assist',
-    route: 'StaffQuickAssist',
-  },
-];
+  ];
 
 const CHAT_DIRECTORY = {
   'pet-owner': {
@@ -140,6 +136,7 @@ const StaffMessages = ({ navigation, route }) => {
     loggedInUser?.username ||
     'Staff';
   const headerMenuAnimation = React.useRef(new Animated.Value(0)).current;
+  const { lowerHeaderAnimatedStyle, handleScroll } = useLowerHeaderMotion();
   const [isHeaderMenuVisible, setIsHeaderMenuVisible] = React.useState(false);
   const [activeChatType, setActiveChatType] = React.useState(null);
   const [selectedRecipient, setSelectedRecipient] = React.useState(null);
@@ -297,6 +294,8 @@ const StaffMessages = ({ navigation, route }) => {
       style={styles.chatArea}
       contentContainerStyle={styles.chatContent}
       showsVerticalScrollIndicator={false}
+      onScroll={handleScroll}
+      scrollEventThrottle={16}
     >
       <View style={styles.messagesHeaderCard}>
         <Text style={styles.messagesHeaderTitle}>Choose Chat Option</Text>
@@ -332,6 +331,8 @@ const StaffMessages = ({ navigation, route }) => {
       style={styles.chatArea}
       contentContainerStyle={styles.chatContent}
       showsVerticalScrollIndicator={false}
+      onScroll={handleScroll}
+      scrollEventThrottle={16}
     >
       <View style={styles.messagesHeaderCard}>
         <Text style={styles.messagesHeaderTitle}>{activeChatConfig.chooserTitle}</Text>
@@ -420,6 +421,8 @@ const StaffMessages = ({ navigation, route }) => {
         style={styles.chatArea}
         contentContainerStyle={[styles.chatContent, localStyles.selectedChatContent]}
         showsVerticalScrollIndicator={false}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
       >
         <View style={styles.quickAssistMessageRow}>
           <View style={styles.quickAssistMessageCard}>
@@ -535,7 +538,8 @@ const StaffMessages = ({ navigation, route }) => {
             </View>
           </LinearGradient>
 
-          <View style={styles.headerBottomRow}>
+          <Animated.View style={[styles.headerBottomRowWrap, lowerHeaderAnimatedStyle]}>
+            <View style={styles.headerBottomRow}>
             <View style={styles.headerControls}>
               <TouchableOpacity
                 style={styles.menuTriggerButton}
@@ -571,6 +575,7 @@ const StaffMessages = ({ navigation, route }) => {
               <Text style={styles.ownerName}>{displayName}</Text>
             </View>
           </View>
+          </Animated.View>
 
           {isHeaderMenuVisible ? (
             <Animated.View

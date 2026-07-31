@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import VetShell, { getVetUser } from './VetShell';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 
 const PATIENTS = [
   { id: '1', name: 'Buddy', breed: 'Golden Retriever', owner: 'John Doe', lastVisit: 'Feb 05, 2026', status: 'Healthy' },
@@ -10,14 +11,21 @@ const PATIENTS = [
 
 const VetPatients = ({ navigation, route }) => {
   const currentUser = getVetUser(route);
+  const { scrollViewRef, lowerHeaderAnimation, handleScroll } = useLowerHeaderMotion();
   const [search, setSearch] = React.useState('');
   const query = search.trim().toLowerCase();
   const patients = PATIENTS.filter((patient) => !query || [patient.name, patient.breed, patient.owner, patient.status].some((value) => value.toLowerCase().includes(query)));
   const openPatient = (patient) => navigation.navigate('VetMedRecDetail', currentUser ? { user: currentUser, patient } : { patient });
 
   return (
-    <VetShell navigation={navigation} route={route} subtitle="Patient Records" caption="Patient Care">
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+    <VetShell navigation={navigation} route={route} subtitle="Patient Records" caption="Patient Care" lowerHeaderAnimation={lowerHeaderAnimation}>
+      <ScrollView
+        ref={scrollViewRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+      >
         <View style={styles.searchCard}>
           <TextInput style={styles.searchInput} placeholder="Search pet or owner name" placeholderTextColor="#8aa2b4" value={search} onChangeText={setSearch} />
         </View>

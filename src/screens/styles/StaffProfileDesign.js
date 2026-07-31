@@ -242,6 +242,7 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     color: '#b8d4e5',
     fontWeight: '700',
+    textAlign: 'right',
   },
 
   ownerName: {

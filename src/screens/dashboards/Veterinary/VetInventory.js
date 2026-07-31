@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import VetShell from './VetShell';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 
 const INVENTORY_ALERTS = [
   { key: 'vaccines', title: 'Vaccines', subtitle: '8 items available', icon: require('../../assets/Inventory_Icon.png') },
@@ -9,9 +10,17 @@ const INVENTORY_ALERTS = [
 ];
 
 export default function VetInventory({ navigation, route }) {
+  const { scrollViewRef, lowerHeaderAnimation, handleScroll } = useLowerHeaderMotion();
+
   return (
-    <VetShell navigation={navigation} route={route} subtitle="Inventory" caption="Clinical Supplies">
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+    <VetShell navigation={navigation} route={route} subtitle="Inventory" caption="Clinical Supplies" lowerHeaderAnimation={lowerHeaderAnimation}>
+      <ScrollView
+        ref={scrollViewRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+      >
         <View style={styles.heroCard}>
           <Text style={styles.heroTitle}>Supply overview</Text>
           <Text style={styles.heroText}>Quickly review clinical supplies that may affect appointments and patient care.</Text>

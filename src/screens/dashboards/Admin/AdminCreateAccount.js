@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Animated, Image, Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { styles as dashboardStyles } from '../../styles/AdminDashboardDesign';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 
 const DEFAULT_PROFILE_IMAGE = require('../../assets/Profile.png');
 const HEADER_MENU_ITEMS = [
@@ -38,6 +39,7 @@ const AdminCreateAccount = ({ navigation, route }) => {
   const [form, setForm] = useState(buildAccountForm());
   const [formError, setFormError] = useState('');
   const [pickerType, setPickerType] = useState(null);
+  const { scrollViewRef, lowerHeaderAnimatedStyle, handleScroll } = useLowerHeaderMotion();
 
   const navigateAdmin = (screen) => {
     if (currentUser) {
@@ -120,13 +122,15 @@ const AdminCreateAccount = ({ navigation, route }) => {
             </View>
           </LinearGradient>
 
-          <View style={dashboardStyles.headerBottomRow}>
+          <Animated.View style={[dashboardStyles.headerBottomRowWrap, lowerHeaderAnimatedStyle]}>
+            <View style={dashboardStyles.headerBottomRow}>
             <View style={localStyles.headerControls}>
               <TouchableOpacity style={dashboardStyles.menuTriggerButton} onPress={toggleMenu} activeOpacity={0.85}><Image source={require('../../assets/List.png')} style={dashboardStyles.menuTriggerIcon} resizeMode="contain" /></TouchableOpacity>
               <TouchableOpacity style={localStyles.backTriggerButton} onPress={() => navigation.goBack()} activeOpacity={0.85}><Image source={require('../../assets/Back_Icon.png')} style={localStyles.backTriggerIcon} resizeMode="contain" /></TouchableOpacity>
             </View>
             <View style={dashboardStyles.ownerSummary}><Text style={dashboardStyles.headerCaption}>New account setup</Text><Text style={dashboardStyles.ownerName}>{getAdminName(currentUser)}</Text></View>
           </View>
+          </Animated.View>
 
           {menuOpen ? (
             <Animated.View style={[dashboardStyles.headerMenuPanel, { opacity: menuAnim, transform: [{ translateY: menuAnim.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] }) }] }]}>
@@ -140,7 +144,13 @@ const AdminCreateAccount = ({ navigation, route }) => {
           ) : null}
         </LinearGradient>
 
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={localStyles.scrollContent}>
+        <ScrollView
+          ref={scrollViewRef}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={localStyles.scrollContent}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+        >
           <View style={localStyles.sectionHeaderWrap}>
             <Text style={localStyles.sectionTitle}>Create Account</Text>
             <Text style={localStyles.sectionSubtitle}>Add a new PawCruz account for admin, staff, veterinarian, or pet owner using frontend-only data.</Text>
@@ -182,12 +192,6 @@ const AdminCreateAccount = ({ navigation, route }) => {
             </View>
           </View>
         </ScrollView>
-
-        <View style={dashboardStyles.bottomNav}>
-          <TouchableOpacity style={[dashboardStyles.navItem, dashboardStyles.activeNavItem]} onPress={() => navigateAdmin('AdminQuickAssist')} activeOpacity={0.9}>
-            <View style={[dashboardStyles.navIconWrap, dashboardStyles.activeNavIconWrap]}><Image source={require('../../assets/support.png')} style={[dashboardStyles.navIcon, dashboardStyles.activeNavIcon]} resizeMode="contain" /></View>
-          </TouchableOpacity>
-        </View>
 
         <Modal transparent animationType="fade" visible={Boolean(pickerType)} onRequestClose={() => setPickerType(null)}>
           <View style={localStyles.sheetOverlay}>

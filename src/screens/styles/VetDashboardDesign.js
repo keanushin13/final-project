@@ -24,11 +24,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 22,
     paddingTop: 18,
     paddingBottom: 20,
-    borderRadius: 0,
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
-    borderWidth: 0,
-
     ...Platform.select({
       ios: {
         shadowColor: '#447C99',

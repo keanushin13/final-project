@@ -310,14 +310,20 @@ const StaffUserManagement = ({ navigation, route }) => {
   ]), [accounts]);
 
   return (
-    <LinearGradient colors={['#022c42', '#0c212b', '#15394e']} style={localStyles.background}>
+    <LinearGradient colors={['#f7fbfc', '#eef7f8', '#ffffff']} style={localStyles.background}>
       <SafeAreaView style={localStyles.container}>
         <LinearGradient
-          colors={['#123554', '#1b4d74', '#245f8e']}
+          colors={['#63B6C5', '#63B6C5', '#63B6C5']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={dashboardStyles.headerBar}
         >
+          <LinearGradient
+            colors={['#1f4e66', '#2f6f86', '#447C99', '#5f9eb4']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={dashboardStyles.headerTopBand}
+          >
           <View style={dashboardStyles.headerTopRow}>
             <TouchableOpacity
               style={dashboardStyles.brandSection}
@@ -356,6 +362,8 @@ const StaffUserManagement = ({ navigation, route }) => {
               </TouchableOpacity>
             </View>
           </View>
+
+          </LinearGradient>
 
           <Animated.View
             style={[
@@ -592,18 +600,7 @@ const StaffUserManagement = ({ navigation, route }) => {
           )}
         </ScrollView>
 
-        <View style={dashboardStyles.bottomNav}>
-          <TouchableOpacity
-            style={[dashboardStyles.navItem, dashboardStyles.activeNavItem]}
-            onPress={() => navigateWithUser('StaffQuickAssist')}
-            activeOpacity={0.9}
-          >
-            <View style={[dashboardStyles.navIconWrap, dashboardStyles.activeNavIconWrap]}>
-              <Image source={require('../../assets/support.png')} style={[dashboardStyles.navIcon, dashboardStyles.activeNavIcon]} resizeMode="contain" />
-            </View>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+        </SafeAreaView>
     </LinearGradient>
   );
 };

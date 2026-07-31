@@ -9,17 +9,21 @@ export const styles = StyleSheet.create({
   },
   // Dark Blue Brand Header
   topHeader: {
-    backgroundColor: '#2c4760',
+    backgroundColor: '#63B6C5',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingHorizontal: 22,
+    paddingTop: 18,
+    paddingBottom: 20,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    shadowColor: '#447C99',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.22,
+    shadowRadius: 16,
+    elevation: 8,
   },
-  headerTitle: {
-    color: '#FFFFFF',
-    fontSize: 22,
-    fontWeight: 'bold',
-  },
+  headerTitle: { color: '#fff', fontSize: 26, fontWeight: '900' },
   // Teal Patients Sub-header
   calendarHeader: {
     backgroundColor: '#5da0a8',

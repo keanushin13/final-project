@@ -16,6 +16,7 @@ import { Dropdown } from 'react-native-element-dropdown';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 import { styles } from '../../styles/PetOwnerMyPetsDesign';
 import {
   MONTHS,
@@ -85,6 +86,7 @@ const StaffPetsProfileEdit = ({ navigation, route }) => {
     loggedInUser?.name ||
     loggedInUser?.fullName ||
     'Staff';
+  const { scrollViewRef, lowerHeaderAnimatedStyle, handleScroll } = useLowerHeaderMotion();
   const headerMenuAnimation = useRef(new Animated.Value(0)).current;
   const isHeaderMenuAnimating = useRef(false);
   const [isHeaderMenuVisible, setIsHeaderMenuVisible] = useState(false);
@@ -476,7 +478,8 @@ const StaffPetsProfileEdit = ({ navigation, route }) => {
             </View>
           </View>
 
-          <View style={styles.headerBottomRow}>
+          <Animated.View style={[styles.headerBottomRowWrap, lowerHeaderAnimatedStyle]}>
+            <View style={styles.headerBottomRow}>
             <TouchableOpacity style={styles.menuTriggerButton} onPress={toggleHeaderMenu} activeOpacity={0.85}>
               <Image source={require('../../assets/List.png')} style={styles.menuTriggerIcon} resizeMode="contain" />
             </TouchableOpacity>
@@ -486,6 +489,7 @@ const StaffPetsProfileEdit = ({ navigation, route }) => {
               <Text style={styles.ownerName}>{headerDisplayName}</Text>
             </View>
           </View>
+          </Animated.View>
 
           {isHeaderMenuVisible ? (
             <Animated.View
@@ -521,7 +525,13 @@ const StaffPetsProfileEdit = ({ navigation, route }) => {
           ) : null}
         </LinearGradient>
 
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          ref={scrollViewRef}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+        >
           <View style={styles.sectionHeaderWrap}>
             <Text style={styles.sectionTitle}>Edit Pet Profile</Text>
             <Text style={styles.sectionSubtitle}>Update pet photo, clinical details, and staff records</Text>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import VetShell from './VetShell';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 
 const CHATS = [
   { id: '1', ownerName: 'John Doe', petName: 'Buddy', lastMessage: 'Is the prescription ready for pick up?', time: '09:45 AM', unreadCount: 2 },
@@ -8,9 +9,18 @@ const CHATS = [
   { id: '3', ownerName: 'Mike Ross', petName: 'Max', lastMessage: 'When is the next vaccination due?', time: 'Saturday', unreadCount: 0 },
 ];
 
-const VetMessages = ({ navigation, route }) => (
-  <VetShell navigation={navigation} route={route} subtitle="Messages" caption="Owner Conversations">
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+const VetMessages = ({ navigation, route }) => {
+  const { scrollViewRef, lowerHeaderAnimation, handleScroll } = useLowerHeaderMotion();
+
+  return (
+  <VetShell navigation={navigation} route={route} subtitle="Messages" caption="Owner Conversations" lowerHeaderAnimation={lowerHeaderAnimation}>
+    <ScrollView
+        ref={scrollViewRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+      >
       {CHATS.map((chat) => (
         <TouchableOpacity key={chat.id} style={styles.chatCard} activeOpacity={0.9}>
           <View style={styles.avatarPlaceholder}><Text style={styles.avatarText}>{chat.ownerName.charAt(0)}</Text></View>
@@ -26,7 +36,8 @@ const VetMessages = ({ navigation, route }) => (
       ))}
     </ScrollView>
   </VetShell>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   scrollContent: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 120 },

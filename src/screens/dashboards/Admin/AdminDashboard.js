@@ -2,6 +2,7 @@ import React from 'react';
 import { Animated, Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { styles as dashboardStyles } from '../../styles/AdminDashboardDesign';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 
 const DEFAULT_PROFILE_IMAGE = require('../../assets/Profile.png');
 
@@ -22,15 +23,7 @@ const HERO_SLIDES = [
     route: 'AdminUserManagement',
     action: 'Open Users',
   },
-  {
-    key: 'support',
-    eyebrow: 'Quick Assist',
-    title: 'Track admin requests',
-    body: 'Jump into admin support, notifications, and message updates from one clean workspace.',
-    route: 'AdminQuickAssist',
-    action: 'Open Assist',
-  },
-];
+  ];
 
 const SERVICE_CARDS = [
   { key: 'users', title: 'User Management', subtitle: 'View and filter accounts', icon: require('../../assets/UserManagement_Icon.png'), route: 'AdminUserManagement' },
@@ -47,6 +40,7 @@ const AdminDashboard = ({ navigation, route }) => {
   const menuAnim = React.useRef(new Animated.Value(0)).current;
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [activeSlide, setActiveSlide] = React.useState(0);
+  const { scrollViewRef, lowerHeaderAnimatedStyle, handleScroll } = useLowerHeaderMotion();
 
   const navigateAdmin = (screen) => {
     navigation.navigate(screen, currentUser ? { user: currentUser } : undefined);
@@ -104,7 +98,8 @@ const AdminDashboard = ({ navigation, route }) => {
             </View>
           </LinearGradient>
 
-          <View style={dashboardStyles.headerBottomRow}>
+          <Animated.View style={[dashboardStyles.headerBottomRowWrap, lowerHeaderAnimatedStyle]}>
+            <View style={dashboardStyles.headerBottomRow}>
             <TouchableOpacity style={dashboardStyles.menuTriggerButton} onPress={toggleMenu} activeOpacity={0.85}>
               <Image source={require('../../assets/List.png')} style={dashboardStyles.menuTriggerIcon} resizeMode="contain" />
             </TouchableOpacity>
@@ -113,6 +108,7 @@ const AdminDashboard = ({ navigation, route }) => {
               <Text style={dashboardStyles.ownerName}>{getAdminName(currentUser)}</Text>
             </View>
           </View>
+          </Animated.View>
 
           {menuOpen ? (
             <Animated.View
@@ -145,25 +141,50 @@ const AdminDashboard = ({ navigation, route }) => {
           ) : null}
         </LinearGradient>
 
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={localStyles.scrollContent}>
-          <View style={localStyles.heroCard}>
-            <Text style={localStyles.heroEyebrow}>{HERO_SLIDES[activeSlide].eyebrow}</Text>
-            <Text style={localStyles.heroTitle}>{HERO_SLIDES[activeSlide].title}</Text>
-            <Text style={localStyles.heroBody}>{HERO_SLIDES[activeSlide].body}</Text>
-            <TouchableOpacity style={localStyles.heroButton} onPress={() => navigateAdmin(HERO_SLIDES[activeSlide].route)} activeOpacity={0.9}>
-              <Text style={localStyles.heroButtonText}>{HERO_SLIDES[activeSlide].action}</Text>
-            </TouchableOpacity>
-            <View style={localStyles.slideDots}>
-              {HERO_SLIDES.map((slide, index) => (
-                <TouchableOpacity
-                  key={slide.key}
-                  style={[localStyles.slideDot, activeSlide === index && localStyles.slideDotActive]}
-                  onPress={() => setActiveSlide(index)}
-                  activeOpacity={0.85}
-                />
-              ))}
+        <ScrollView
+          ref={scrollViewRef}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={localStyles.scrollContent}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+        >
+          <LinearGradient
+            colors={['#63B6C5', '#63B6C5', '#63B6C5']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={dashboardStyles.welcomeCard}
+          >
+            <View style={dashboardStyles.heroSlideCard}>
+              <Image
+                source={require('../../assets/dashboard.jpg')}
+                style={dashboardStyles.heroSlideBackground}
+                resizeMode="cover"
+              />
+              <View style={dashboardStyles.heroSlideOverlay} />
+              <View style={dashboardStyles.heroSlideContent}>
+                <View style={dashboardStyles.heroSlideTopRow}>
+                  <Text style={dashboardStyles.heroSlideLabel}>{HERO_SLIDES[activeSlide].eyebrow}</Text>
+                  <View style={dashboardStyles.heroDotsRow}>
+                    {HERO_SLIDES.map((slide, index) => (
+                      <TouchableOpacity
+                        key={slide.key}
+                        style={[dashboardStyles.heroDot, activeSlide === index && dashboardStyles.heroDotActive]}
+                        onPress={() => setActiveSlide(index)}
+                        activeOpacity={0.85}
+                      />
+                    ))}
+                  </View>
+                </View>
+
+                <Text style={dashboardStyles.heroQuoteMark}>"</Text>
+                <Text style={dashboardStyles.heroSlideTitle}>{HERO_SLIDES[activeSlide].title}</Text>
+                <Text style={dashboardStyles.welcomeDesc}>{HERO_SLIDES[activeSlide].body}</Text>
+                <TouchableOpacity style={localStyles.heroImageButton} onPress={() => navigateAdmin(HERO_SLIDES[activeSlide].route)} activeOpacity={0.9}>
+                  <Text style={localStyles.heroImageButtonText}>{HERO_SLIDES[activeSlide].action}</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
+          </LinearGradient>
 
           <View style={dashboardStyles.sectionHeaderWrap}>
             <Text style={dashboardStyles.sectionTitle}>Admin Services</Text>
@@ -183,14 +204,7 @@ const AdminDashboard = ({ navigation, route }) => {
           </View>
         </ScrollView>
 
-        <View style={dashboardStyles.bottomNav}>
-          <TouchableOpacity style={[dashboardStyles.navItem, dashboardStyles.activeNavItem]} onPress={() => navigateAdmin('AdminQuickAssist')} activeOpacity={0.9}>
-            <View style={[dashboardStyles.navIconWrap, dashboardStyles.activeNavIconWrap]}>
-              <Image source={require('../../assets/support.png')} style={[dashboardStyles.navIcon, dashboardStyles.activeNavIcon]} resizeMode="contain" />
-            </View>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+        </SafeAreaView>
     </LinearGradient>
   );
 };
@@ -199,15 +213,8 @@ const localStyles = StyleSheet.create({
   background: { flex: 1 },
   container: { flex: 1, backgroundColor: 'transparent' },
   scrollContent: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 120 },
-  heroCard: { backgroundColor: '#fcfeff', borderRadius: 26, borderWidth: 1, borderColor: '#dceef8', padding: 18, marginBottom: 18 },
-  heroEyebrow: { fontSize: 12, fontWeight: '900', color: '#447C99', textTransform: 'uppercase', marginBottom: 8 },
-  heroTitle: { fontSize: 24, lineHeight: 30, fontWeight: '900', color: '#24566d' },
-  heroBody: { marginTop: 8, fontSize: 13, lineHeight: 20, fontWeight: '600', color: '#5d7b91' },
-  heroButton: { alignSelf: 'flex-start', minHeight: 46, borderRadius: 16, backgroundColor: '#447C99', justifyContent: 'center', paddingHorizontal: 18, marginTop: 18 },
-  heroButtonText: { fontSize: 13, fontWeight: '900', color: '#ffffff' },
-  slideDots: { flexDirection: 'row', alignItems: 'center', marginTop: 18 },
-  slideDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#c8e4ee', marginRight: 7 },
-  slideDotActive: { width: 24, backgroundColor: '#447C99' },
+  heroImageButton: { alignSelf: 'flex-start', minHeight: 42, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.22)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.24)', justifyContent: 'center', paddingHorizontal: 16, marginTop: 16 },
+  heroImageButtonText: { fontSize: 13, fontWeight: '900', color: '#ffffff' },
   serviceGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   serviceCard: { width: '48%', backgroundColor: '#fcfeff', borderRadius: 22, borderWidth: 1, borderColor: '#dceef8', padding: 14, marginBottom: 12, minHeight: 150 },
   serviceIconWrap: { width: 48, height: 48, borderRadius: 18, backgroundColor: '#e7f6f8', alignItems: 'center', justifyContent: 'center', marginBottom: 12 },

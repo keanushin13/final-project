@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Animated,
   Image,
+  Platform,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -307,17 +308,25 @@ const styles = StyleSheet.create({
   },
 
   headerBar: {
+    marginHorizontal: 0,
+    marginTop: 0,
+    marginBottom: 16,
     paddingHorizontal: 22,
     paddingTop: 18,
-    paddingBottom: 18,
-    marginBottom: 16,
+    paddingBottom: 20,
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
-    shadowColor: '#447C99',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.22,
-    shadowRadius: 16,
-    elevation: 8,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#447C99',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.22,
+        shadowRadius: 16,
+      },
+      android: {
+        elevation: 8,
+      },
+    }),
   },
 
 

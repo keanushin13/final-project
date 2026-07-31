@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import VetShell, { getVetUser } from './VetShell';
+import { useLowerHeaderMotion } from './useLowerHeaderMotion';
 
 const MEDICAL_RECORDS = [
   { id: '1', date: 'Feb 05, 2026', petName: 'Buddy', owner: 'John Doe', diagnosis: 'Seasonal Allergies', treatment: 'Antihistamines prescribed', status: 'Closed' },
@@ -10,11 +11,18 @@ const MEDICAL_RECORDS = [
 
 const VetMedRec = ({ navigation, route }) => {
   const currentUser = getVetUser(route);
+  const { scrollViewRef, lowerHeaderAnimation, handleScroll } = useLowerHeaderMotion();
   const openRecord = (record) => navigation.navigate('VetMedRecDetail', currentUser ? { user: currentUser, record } : { record });
 
   return (
-    <VetShell navigation={navigation} route={route} subtitle="Medical Records" caption="Treatment Notes">
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+    <VetShell navigation={navigation} route={route} subtitle="Medical Records" caption="Treatment Notes" lowerHeaderAnimation={lowerHeaderAnimation}>
+      <ScrollView
+        ref={scrollViewRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+      >
         {MEDICAL_RECORDS.length ? MEDICAL_RECORDS.map((record) => (
           <View key={record.id} style={styles.recordCard}>
             <View style={styles.recordHeader}>

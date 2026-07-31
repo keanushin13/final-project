@@ -896,22 +896,6 @@ const StaffInventory = ({ navigation, route }) => {
           </View>
         </ScrollView>
 
-        <View style={dashboardStyles.bottomNav}>
-          <TouchableOpacity
-            style={[dashboardStyles.navItem, dashboardStyles.activeNavItem]}
-            onPress={() => navigateWithUser('StaffQuickAssist')}
-            activeOpacity={0.9}
-          >
-            <View style={[dashboardStyles.navIconWrap, dashboardStyles.activeNavIconWrap]}>
-              <Image
-                source={require('../../assets/support.png')}
-                style={[dashboardStyles.navIcon, dashboardStyles.activeNavIcon]}
-                resizeMode="contain"
-              />
-            </View>
-          </TouchableOpacity>
-        </View>
-
         <Modal visible={Boolean(viewedItem)} transparent animationType="fade" onRequestClose={closeViewedItem}>
           <View style={styles.modalOverlay}>
             <View style={styles.modalCard}>
